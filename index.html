@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Untuk sengku &mdash; Hadiah kecil Digital</title>
+  <meta name="description" content="Sebuah kado digital yang dibuat dengan cinta.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="alternate icon" href="assets/icons/favicon.ico">
+
+  <!-- Google Fonts: Cormorant Garamond (display), Jost (body), Parisienne (aksen tulisan tangan) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600&family=Parisienne&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ============================================================
+       EFEK LATAR: KELOPAK MAWAR
+       Canvas tetap (fixed) di seluruh halaman, tampil di atas semua
+       section tapi tidak mengganggu klik (pointer-events: none).
+  ============================================================ -->
+  <canvas id="petals-canvas" class="petals-canvas" aria-hidden="true"></canvas>
+
+
+  <!-- ============================================================
+       LOADING SCREEN
+       Tampil sekilas saat website pertama kali dibuka.
+  ============================================================ -->
+  <div id="loading-screen" class="loading-screen" aria-hidden="true">
+    <div class="loading-heart">
+      <svg viewBox="0 0 32 32" width="40" height="40">
+        <path d="M16 27S3 18.4 3 10.8C3 6.2 6.6 3 10.6 3c2.4 0 4.4 1.2 5.4 3 1-1.8 3-3 5.4-3C25.4 3 29 6.2 29 10.8 29 18.4 16 27 16 27z"/>
+      </svg>
+    </div>
+    <p class="loading-text">memuat kenangan<span class="dots"><span>.</span><span>.</span><span>.</span></span></p>
+  </div>
+
+  <!-- ============================================================
+       LOCK SCREEN
+       Gerbang PIN 4 digit sebelum masuk ke halaman utama.
+  ============================================================ -->
+  <section id="lock-screen" class="lock-screen" aria-label="Layar kunci, masukkan PIN">
+    <canvas id="firefly-canvas" class="firefly-canvas" aria-hidden="true"></canvas>
+
+    <div class="lock-content">
+      <div class="locket" id="locket">
+        <div class="locket-ring"></div>
+        <svg class="locket-heart" viewBox="0 0 32 32">
+          <path d="M16 27S3 18.4 3 10.8C3 6.2 6.6 3 10.6 3c2.4 0 4.4 1.2 5.4 3 1-1.8 3-3 5.4-3C25.4 3 29 6.2 29 10.8 29 18.4 16 27 16 27z"/>
+        </svg>
+      </div>
+
+      <h1 class="lock-title">Hadiah kecil untuk Sengkuu</h1>
+      <p class="lock-subtitle">Harus Tau Sih Kodenya</p>
+
+      <!-- Indikator bulatan PIN -->
+      <div class="pin-dots" id="pin-dots" aria-live="polite">
+        <span class="pin-dot" data-index="0"></span>
+        <span class="pin-dot" data-index="1"></span>
+        <span class="pin-dot" data-index="2"></span>
+        <span class="pin-dot" data-index="3"></span>
+      </div>
+
+      <p class="pin-error" id="pin-error" role="alert">PIN salah, coba lagi.</p>
+
+      <!-- Keypad numerik -->
+      <div class="keypad" id="keypad">
+        <button class="key" type="button" data-key="1">1</button>
+        <button class="key" type="button" data-key="2">2</button>
+        <button class="key" type="button" data-key="3">3</button>
+        <button class="key" type="button" data-key="4">4</button>
+        <button class="key" type="button" data-key="5">5</button>
+        <button class="key" type="button" data-key="6">6</button>
+        <button class="key" type="button" data-key="7">7</button>
+        <button class="key" type="button" data-key="8">8</button>
+        <button class="key" type="button" data-key="9">9</button>
+        <button class="key key-ghost" type="button" data-key="clear" aria-label="Hapus semua">Hapus</button>
+        <button class="key" type="button" data-key="0">0</button>
+        <button class="key key-ghost" type="button" data-key="back" aria-label="Hapus satu digit">&#9003;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       KONTEN UTAMA
+       Baru terlihat / bisa discroll setelah PIN benar.
+  ============================================================ -->
+  <div id="main-content" class="main-content" aria-hidden="true">
+
+    <!-- Kontrol musik latar, melayang di pojok -->
+    <div class="music-player" id="music-player">
+      <button id="music-toggle" class="music-toggle" type="button" aria-label="Putar atau jeda musik">
+        <span class="vinyl">
+          <svg viewBox="0 0 24 24" class="icon-play"><path d="M8 5v14l11-7z"/></svg>
+          <svg viewBox="0 0 24 24" class="icon-pause"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+        </span>
+      </button>
+      <span class="music-label">Musik Latar</span>
+      <audio id="bg-audio" src="assets/music/music.mp3" loop preload="auto"></audio>
+    </div>
+
+    <!-- ---------- 1. HERO ---------- -->
+    <header class="hero" id="hero">
+      <div class="hero-bg" style="background-image:url('assets/images/photo1.jpg')"></div>
+      <div class="hero-overlay"></div>
+      <div class="hero-floating-hearts" aria-hidden="true"></div>
+
+      <div class="hero-content reveal">
+        <p class="hero-eyebrow">Untuk Seseorang Yang Menjadi Rumahku</p>
+        <h1 class="hero-title">Ndoro Ayu Kuhhh</h1>
+        <p class="hero-subtitle">Sejak bersamamu hidupku lebih berarti.</p>
+        <a href="#gallery" class="btn btn-primary" id="btn-mulai">Mulai</a>
+      </div>
+
+      <div class="scroll-hint" aria-hidden="true">
+        <span></span>
+        <p>Gulir ke bawah</p>
+      </div>
+    </header>
+
+    <!-- ---------- 2. GALERI FOTO (SLIDESHOW) ---------- -->
+    <section class="section gallery-section" id="gallery">
+      <div class="container">
+        <p class="section-eyebrow reveal">01 &mdash; Galeri</p>
+        <h2 class="section-title reveal">Galeri Kenangan</h2>
+        <p class="section-desc reveal">Kumpulan momen yang selalu ingin aku putar ulang. Tekan tombol panah untuk menjelajahi, atau klik foto untuk melihat lebih dekat.</p>
+
+        <div class="photo-slideshow reveal" id="photo-slideshow">
+          <div class="slide-viewport" id="slide-viewport">
+            <div class="slide-track" id="slide-track">
+              <!-- 12 foto placeholder, mudah diganti lewat file di assets/images/ -->
+              <figure class="slide-item" data-index="0">
+                <img src="assets/images/photo1.jpg" alt="Kenangan 1">
+                <figcaption>Kenangan #1</figcaption>
+              </figure>
+              <figure class="slide-item" data-index="1">
+                <img src="assets/images/photo2.jpg" alt="Kenangan 2">
+                <figcaption>Kenangan #2</figcaption>
+              </figure>
+              <figure class="slide-item" data-index="2">
+                <img src="assets/images/photo3.jpg" alt="Kenangan 3">
+                <figcaption>Kenangan #3</figcaption>
+              </figure>
+              <figure class="slide-item" data-index="3">
+                <img src="assets/images/photo4.jpg" alt="Kenangan 4">
+                <figcaption>Kenangan #4</figcaption>
+              </figure>
+              <figure class="slide-item" data-index="4">
+                <img src="assets/images/photo5.jpg" alt="Kenangan 5">
+                <figcaption>Kenangan #5</figcaption>
+              </figure>
+              <figure class="slide-item" data-index="5">
+                <img src="assets/images/photo6.jpg" alt="Kenangan 6">
+                <figcaption>Kenangan #6</figcaption>
+              </figure>
+              <figure class="slide-item" data-index="6">
+                <img src="assets/images/photo7.jpg" alt="Kenangan 7">
+                <figcaption>Kenangan #7</figcaption>
+              </figure>
+              <figure class="slide-item" data-index="7">
+                <img src="assets/images/photo8.jpg" alt="Kenangan 8">
+                <figcaption>Kenangan #8</figcaption>
+              </figure>
+              <figure class="slide-item" data-index="8">
+                <img src="assets/images/photo9.jpg" alt="Kenangan 9">
+                <figcaption>Kenangan #9</figcaption>
+              </figure>
+              <figure class="slide-item" data-index="9">
+                <img src="assets/images/photo10.jpg" alt="Kenangan 10">
+                <figcaption>Kenangan #10</figcaption>
+              </figure>
+              <figure class="slide-item" data-index="10">
+                <img src="assets/images/photo11.jpg" alt="Kenangan 11">
+                <figcaption>Kenangan #11</figcaption>
+              </figure>
+              <figure class="slide-item" data-index="11">
+                <img src="assets/images/photo12.jpg" alt="Kenangan 12">
+                <figcaption>Kenangan #12</figcaption>
+              </figure>
+            </div>
+
+            <button class="slide-nav slide-prev" id="slide-prev" type="button" aria-label="Foto sebelumnya">&#8592;</button>
+            <button class="slide-nav slide-next" id="slide-next" type="button" aria-label="Foto berikutnya">&#8594;</button>
+          </div>
+
+          <div class="slide-meta">
+            <span class="slide-counter" id="slide-counter">01 / 12</span>
+            <div class="slide-dots" id="slide-dots"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- 3. TIMELINE ---------- -->
+    <section class="section timeline-section" id="timeline">
+      <div class="container">
+        <p class="section-eyebrow reveal">02 &mdash; Perjalanan</p>
+        <h2 class="section-title reveal">Perjalanan Kita</h2>
+        <p class="section-desc reveal">Setiap tanggal punya cerita. Ini beberapa yang paling berarti.</p>
+
+        <ol class="timeline">
+          <li class="timeline-item reveal">
+            <div class="timeline-marker"></div>
+            <div class="timeline-card">
+              <span class="timeline-date">01 Januari 2020</span>
+              <h3 class="timeline-title">Judul Momen Pertama</h3>
+              <p class="timeline-desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+            </div>
+          </li>
+          <li class="timeline-item reveal">
+            <div class="timeline-marker"></div>
+            <div class="timeline-card">
+              <span class="timeline-date">14 Februari 2021</span>
+              <h3 class="timeline-title">Judul Momen Kedua</h3>
+              <p class="timeline-desc">Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+            </div>
+          </li>
+          <li class="timeline-item reveal">
+            <div class="timeline-marker"></div>
+            <div class="timeline-card">
+              <span class="timeline-date">10 Juni 2021</span>
+              <h3 class="timeline-title">Judul Momen Ketiga</h3>
+              <p class="timeline-desc">Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
+            </div>
+          </li>
+          <li class="timeline-item reveal">
+            <div class="timeline-marker"></div>
+            <div class="timeline-card">
+              <span class="timeline-date">25 Desember 2021</span>
+              <h3 class="timeline-title">Judul Momen Keempat</h3>
+              <p class="timeline-desc">Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+            </div>
+          </li>
+          <li class="timeline-item reveal">
+            <div class="timeline-marker"></div>
+            <div class="timeline-card">
+              <span class="timeline-date">03 Maret 2022</span>
+              <h3 class="timeline-title">Judul Momen Kelima</h3>
+              <p class="timeline-desc">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.</p>
+            </div>
+          </li>
+          <li class="timeline-item reveal">
+            <div class="timeline-marker"></div>
+            <div class="timeline-card">
+              <span class="timeline-date">09 Juli 2026</span>
+              <h3 class="timeline-title">Judul Momen Keenam</h3>
+              <p class="timeline-desc">Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur adipisci velit.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ---------- 4. PESAN / SURAT ---------- -->
+    <section class="section letter-section" id="letter">
+      <div class="container container-narrow">
+        <p class="section-eyebrow reveal">03 &mdash; Pesan</p>
+        <h2 class="section-title reveal">Sepucuk Surat Untukmu</h2>
+
+        <div class="letter-card reveal">
+          <span class="letter-quote-mark" aria-hidden="true">&ldquo;</span>
+          <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+          <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Curabitur pretium tincidunt lacus, sit amet eleifend nulla.</p>
+          <p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</p>
+          <p class="letter-signature">Dengan cinta,<br>Namamu</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- 5. QUOTES ---------- -->
+    <section class="section quotes-section" id="quotes">
+      <div class="container container-narrow">
+        <p class="section-eyebrow reveal">04 &mdash; Kata Hati</p>
+        <h2 class="section-title reveal">Kata-Kata untuk Kamu</h2>
+
+        <div class="quote-carousel reveal" id="quote-carousel">
+          <div class="quote-track" id="quote-track">
+            <blockquote class="quote-slide">
+              <p>&ldquo;Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.&rdquo;</p>
+              <cite>&mdash; Placeholder Quote 1</cite>
+            </blockquote>
+            <blockquote class="quote-slide">
+              <p>&ldquo;Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip.&rdquo;</p>
+              <cite>&mdash; Placeholder Quote 2</cite>
+            </blockquote>
+            <blockquote class="quote-slide">
+              <p>&ldquo;Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.&rdquo;</p>
+              <cite>&mdash; Placeholder Quote 3</cite>
+            </blockquote>
+            <blockquote class="quote-slide">
+              <p>&ldquo;Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt.&rdquo;</p>
+              <cite>&mdash; Placeholder Quote 4</cite>
+            </blockquote>
+          </div>
+
+          <div class="quote-controls">
+            <button class="quote-btn" id="quote-prev" type="button" aria-label="Kutipan sebelumnya">&#8592;</button>
+            <div class="quote-dots" id="quote-dots"></div>
+            <button class="quote-btn" id="quote-next" type="button" aria-label="Kutipan berikutnya">&#8594;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- 6. PENUTUP ---------- -->
+    <section class="section closing-section" id="closing">
+      <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+      <div class="container container-narrow closing-content reveal">
+        <p class="section-eyebrow">05 &mdash; Penutup</p>
+        <h2 class="closing-title">Terima kasih sudah menjadi bagian dari ceritaku.</h2>
+        <p class="closing-desc">Semoga hari-harimu selalu dipenuhi hal-hal sebaik dirimu.</p>
+        <button class="btn btn-primary" id="btn-terima-kasih" type="button">Terima Kasih</button>
+        <p class="closing-note" id="closing-note">&#10084; dibuat dengan sepenuh hati &#10084;</p>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <p>Dibuat dengan &#10084; &mdash; Digital Gift Website</p>
+    </footer>
+  </div>
+
+  <!-- ---------- LIGHTBOX (dipakai oleh galeri) ---------- -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-close" id="lightbox-close" aria-label="Tutup">&times;</button>
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Sebelumnya">&#8592;</button>
+    <img class="lightbox-img" id="lightbox-img" src="" alt="">
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Berikutnya">&#8594;</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
